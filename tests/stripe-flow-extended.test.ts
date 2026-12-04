@@ -24,7 +24,7 @@ vi.mock("../src/lib/strapi", () => ({
 }));
 
 vi.mock("../src/constants", () => ({
-  ALLOWED_ORIGINS: ["http://localhost:8080"],
+  getAllowedOrigins: () => ["http://localhost:8080"],
   ERROR_MESSAGES: { INTERNAL_ERROR: "Internal error" },
 }));
 

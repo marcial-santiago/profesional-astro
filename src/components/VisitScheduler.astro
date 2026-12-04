@@ -370,12 +370,15 @@ const { class: className } = Astro.props;
 </div>
 
 <script>
+  import { getServicePrice } from "../utils/service-price";
+
   // Types
   interface WorkType {
     id: number;
     name: string;
     description?: string;
     duration?: number;
+    price?: number;
   }
 
   interface AppState {
@@ -806,7 +809,7 @@ const { class: className } = Astro.props;
           name: wt.name,
           description: wt.description,
           duration: wt.duration,
-          price: wt.price ?? 10,
+          price: getServicePrice(wt.price),
         }),
       );
     },
@@ -905,7 +908,7 @@ const { class: className } = Astro.props;
             workTypeId: selectedWorkType.id,
             workTypeName: selectedWorkType.name,
             workTypeDuration: selectedWorkType.duration,
-            price: (selectedWorkType as any).price ?? 10,
+            price: getServicePrice(selectedWorkType.price),
             date: selectedDate,
             time: selectedTime,
           }),

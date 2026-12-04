@@ -6,6 +6,7 @@ import { STRAPI_URL, normalizeStrapiMedia, strapiQuery } from "../../../config";
 import { SERVICE_DATA } from "../../../consts";
 import Button from "../../../components/Button/index.astro";
 import PrincipalForm from "../../../components/PrincipalForm/index.astro";
+import { getServicePrice } from "../../../utils/service-price";
 
 const { category } = Astro.params;
 
@@ -228,7 +229,7 @@ const heroImage = services.find((s: WorkType) => s.image?.path)?.image?.path;
               )}
               <div class="absolute inset-0 bg-linear-to-t from-slate-900/60 to-transparent"></div>
               <div class={`absolute top-3 right-3 ${currentTheme.badgePrice} text-white text-xs font-bold px-3 py-1 rounded-full`}>
-                From ${item.price}
+                From ${getServicePrice(item.price)}
               </div>
             </div>
 

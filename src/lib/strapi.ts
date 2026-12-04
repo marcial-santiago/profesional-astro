@@ -38,7 +38,7 @@ export async function getWorkType(id: number | string): Promise<{
   description: string | null;
   category: string;
   duration: number;
-  price: number;
+  price: number | null;
   isActive: boolean;
 } | null> {
   try {
@@ -73,7 +73,7 @@ export async function getWorkType(id: number | string): Promise<{
       description: attrs.description || null,
       category: attrs.category || "",
       duration: attrs.duration ?? 60,
-      price: attrs.price ?? 10,
+      price: attrs.price ?? null,
       isActive: attrs.isActive !== false,
     };
   } catch (err) {

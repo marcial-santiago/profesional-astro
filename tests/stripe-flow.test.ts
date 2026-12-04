@@ -31,7 +31,7 @@ vi.mock("../src/lib/strapi", () => ({
 }));
 
 vi.mock("../src/constants", () => ({
-  ALLOWED_ORIGINS: ["http://localhost:8080"],
+  getAllowedOrigins: () => ["http://localhost:8080"],
   ERROR_MESSAGES: { INTERNAL_ERROR: "Internal error" },
 }));
 
@@ -40,7 +40,12 @@ describe("Stripe checkout session endpoint", () => {
     vi.clearAllMocks();
   });
 
-  it("uses DB work type name/price and sets idempotency key", async () => {
+  it.each([
+    [85, 15000],
+    [150, 15000],
+    [175.5, 17550],
+    [null, 15000],
+  ])("uses the database price %s with a minimum and sets an idempotency key", async (price, expectedAmount) => {
     mockGetWorkType.mockResolvedValue({
       id: 1,
       name: "DB Service Name",
@@ -48,7 +53,7 @@ describe("Stripe checkout session endpoint", () => {
       description: "desc",
       category: "cleaning",
       duration: 60,
-      price: 85,
+      price,
       isActive: true,
     });
     mockCheckoutCreate.mockResolvedValue({ url: "https://checkout.stripe.test/session" });
@@ -63,7 +68,7 @@ describe("Stripe checkout session endpoint", () => {
       },
       body: JSON.stringify({
         workTypeName: "CLIENT NAME SHOULD BE IGNORED",
-        price: 10,
+        price: 999,
         nombre: "John Smith",
         telefono: "+61400000000",
         email: "john@example.com",
@@ -83,7 +88,7 @@ describe("Stripe checkout session endpoint", () => {
 
     const [payload, options] = mockCheckoutCreate.mock.calls[0];
     expect(payload.line_items[0].price_data.product_data.name).toBe("DB Service Name");
-    expect(payload.line_items[0].price_data.unit_amount).toBe(8500);
+    expect(payload.line_items[0].price_data.unit_amount).toBe(expectedAmount);
     expect(options.idempotencyKey).toMatch(/^[a-f0-9]{64}$/);
   });
 });

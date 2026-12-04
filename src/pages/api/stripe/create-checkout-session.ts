@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { stripe } from "../../../lib/stripe";
 import { getWorkType } from "../../../lib/strapi";
+import { getServicePrice } from "../../../utils/service-price";
 import { ALLOWED_ORIGINS, getAllowedOrigins } from "../../../constants";
 import {
   errorResponse,
@@ -9,9 +10,6 @@ import {
 } from "../../../utils/response.utils";
 import { z } from "zod";
 import { createHash, randomUUID } from "node:crypto";
-
-// Default price in USD for any service not explicitly priced
-const DEFAULT_SERVICE_PRICE = 10;
 
 export const prerender = false;
 
@@ -47,7 +45,6 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const {
-    price: clientPrice,
     nombre,
     telefono,
     email,
@@ -65,7 +62,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   // Use DB price, not client price — prevents sessionStorage manipulation
-  const price = workType.price ?? clientPrice ?? DEFAULT_SERVICE_PRICE;
+  const price = getServicePrice(workType.price);
   const amountInCents = Math.round(price * 100);
 
   // Extract request origin from Origin header, Referer, or Host header
